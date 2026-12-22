@@ -56,6 +56,12 @@ Na tela de agradecimento, a empresa pode mostrar um botão **Avaliar no Google**
 
 ![Lista de respostas](prints/respostas.jpg)
 
+Quem tem mais de uma empresa também vê **Todas as empresas**: as respostas de todas numa lista só, separada por dia (Hoje, Ontem, sexta, 18 de dez.), com o nome da empresa e da pesquisa em cada uma e as novas marcadas. O "já vi" é o mesmo da tela de cada empresa.
+
+**Compartilhar uma resposta**: cada resposta vira uma imagem (no celular abre o WhatsApp e os outros apps; no computador, baixa) ou um PDF, para mandar a quem precisa agir:
+
+<img src="prints/resposta-compartilhada.png" alt="Imagem de uma resposta compartilhada: empresa, data, média, notas com a faixa e os comentários" width="420">
+
 **Relatório para a equipe** (texto pronto para o WhatsApp):
 
 ![Relatório para a equipe](prints/relatorio.jpg)
@@ -109,6 +115,8 @@ Na tela de agradecimento, a empresa pode mostrar um botão **Avaliar no Google**
 - **Apagar com segurança.** Respostas só se apagam de vez depois de descartadas, com pop-up de confirmação. O servidor confere pelo RLS que a resposta é do usuário e que está descartada, e só então apaga com a chave de servidor.
 - **Avaliação no Google sem filtrar por nota.** O botão aparece para todos os clientes, com qualquer nota: mostrar só para quem está satisfeito é "review gating", que o Google proíbe. O link da empresa só aceita endereços do Google para avaliação, conferido no app e numa trava (`CHECK`) do banco, para o campo não virar um jeito de mandar clientes a outro site.
 - **Contato opcional que não vaza.** O WhatsApp só é pedido uma vez, no fim, e só com nota abaixo do máximo. Fica numa tabela à parte, só o dono da empresa lê (RLS), é guardado só em dígitos num formato conferido pelo servidor e pelo banco, e some junto com a resposta (cascata). Nunca vai para a IA nem para a planilha, e a política de privacidade diz isso.
+- **Imagem gerada no próprio navegador.** A imagem de uma resposta é desenhada num `<canvas>`, com a quebra de linha calculada no código, sem biblioteca e sem passar por outro servidor. O texto do cliente nunca vira HTML: no PDF ele é escapado (há teste com `<script>`) e na imagem é só desenhado como texto. O WhatsApp do cliente vai junto só quando ele mesmo deixou, e a política de privacidade diz isso.
+- **Uma lista para várias empresas sem abrir brecha.** A lista de todas as empresas é uma função do Postgres que roda com as permissões de quem chama (`security invoker`), então o RLS continua decidindo o que cada dono vê; um teste SQL no CI confirma que outro dono não vê nada. A suspeita de rajada só é calculada para as pesquisas da página aberta.
 
 ## Quer ver o código?
 
