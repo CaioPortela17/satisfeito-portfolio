@@ -56,6 +56,12 @@ On the thank-you screen, the company can show an **Avaliar no Google** (Review o
 
 ![Response list](prints/respostas.jpg)
 
+Owners with more than one company also get **Todas as empresas** (all companies): every company's answers in a single list, split by day (Today, Yesterday, Friday, Dec 18), with the company and survey name on each one and the new ones marked. "Seen" is shared with each company's own screen.
+
+**Share an answer**: any answer can become an image (on phones it opens WhatsApp and the other apps; on computers it downloads) or a PDF, to send to whoever needs to act on it:
+
+<img src="prints/resposta-compartilhada.png" alt="Image of a shared answer: company, date, average, scores with their band and the comments" width="420">
+
 **Team report** (text ready for WhatsApp):
 
 ![Team report](prints/relatorio.jpg)
@@ -109,6 +115,8 @@ On the thank-you screen, the company can show an **Avaliar no Google** (Review o
 - **Deleting safely.** Responses can only be deleted for good after being discarded, with a confirmation dialog. The server checks through RLS that the response belongs to the user and is discarded, and only then deletes with the server key.
 - **Google review without filtering by score.** The button shows for every customer, whatever the score: showing it only to satisfied customers is "review gating", which Google forbids. The company link only accepts Google review addresses, checked in the app and by a database `CHECK`, so the field cannot become a way to send customers to another site.
 - **Optional contact that does not leak.** The WhatsApp number is asked once, at the end, and only when a score is below the maximum. It lives in its own table, only the company owner can read it (RLS), it is stored as digits only in a format checked by both the server and the database, and it disappears with the response (cascade). It never goes to the AI or to the spreadsheet, and the privacy policy says so.
+- **Image generated in the browser.** The image of an answer is drawn on a `<canvas>`, with line wrapping computed in code, no library and no other server involved. Customer text never becomes HTML: in the PDF it is escaped (there is a test with `<script>`) and in the image it is only drawn as text. The customer's WhatsApp is included only when they left it themselves, and the privacy policy says so.
+- **One list for many companies without opening a gap.** The all-companies list is a Postgres function that runs with the caller's permissions (`security invoker`), so RLS still decides what each owner sees; a SQL test in CI confirms another owner sees nothing. The burst-suspicion check only runs for the surveys on the open page.
 
 ## Want to see the code?
 
